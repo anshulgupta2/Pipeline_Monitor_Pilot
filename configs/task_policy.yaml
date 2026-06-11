@@ -1,0 +1,113 @@
+# Lynkuet LAAD Pre-Prod pipeline monitoring
+# Database/schema used for task history + DQM execution
+
+database: CPH_DB_PROD
+schema: MODEL_V2
+environment: Pre-Prod
+
+# ============================================================
+# PIPELINES - ordered task monitoring with DQ gating
+# ============================================================
+pipelines:
+  LYNKUET_LAAD_PREPROD_PIPELINE:
+    enabled: true
+    environment: Pre-Prod
+    poll_interval_sec: 300
+    schedule:
+      day_of_week: friday
+      after_time: "17:00"
+      timezone: Asia/Kolkata
+    execution_order:
+      - TASK_IQVIA_LAAD_L1
+      - TASK_DIM_SRC_LAAD_LYN
+      - TASK_L2_FACT_LOAD_LYN
+
+  # Legacy alias (points to same pipeline tasks)
+  LYNKUET_LAAD_PIPELINE:
+    enabled: false
+    poll_interval_sec: 300
+    schedule:
+      day_of_week: friday
+      after_time: "17:00"
+      timezone: Asia/Kolkata
+    execution_order:
+      - TASK_IQVIA_LAAD_L1
+      - TASK_DIM_SRC_LAAD_LYN
+      - TASK_L2_FACT_LOAD_LYN
+
+# Task definitions — Snowflake task name + DQM on_success checks
+pipeline_tasks:
+  TASK_IQVIA_LAAD_L1:
+    task_name: TASK_PROC_IQVIA_LAAD_EZN_WEEKLY_L1
+    environment: Pre-Prod
+    description: IQVIA LAAD EZN weekly L1 load
+    on_success:
+      type: dqm_procedure
+      check_ids: "1"
+      result_table: CPH_DB_PROD.MODEL_V2.LYNKUET_LAAD_DQ_RESULT
+      call_sql: |
+        CALL CPH_DB_PROD.MODEL_V2.run_dqm_validation(
+          'CPH_DB_PROD.MODEL_V2.CONFIG_LYNKUET',
+          '1,2',
+          'Lynkuet LAAD',
+          'LYNKUET_LAAD_DQ_RESULT'
+        )
+
+  TASK_DIM_SRC_LAAD_LYN:
+    task_name: TASK_PROC_DIM_SRC_LAAD_LYN
+    environment: Pre-Prod
+    description: Dimension source LAAD Lynkuet load
+    on_success:
+      type: dqm_procedure
+      check_ids: "1"
+      result_table: CPH_DB_PROD.MODEL_V2.LYNKUET_LAAD_DQ_RESULT
+      call_sql: |
+        CALL CPH_DB_PROD.MODEL_V2.run_dqm_validation(
+          'CPH_DB_PROD.MODEL_V2.CONFIG_LYNKUET',
+          '1',
+          'Lynkuet LAAD',
+          'LYNKUET_LAAD_DQ_RESULT'
+        )
+
+  TASK_L2_FACT_LOAD_LYN:
+    task_name: TASK_PROC_L2_FACT_LOAD_LYN_INC
+    environment: Pre-Prod
+    description: L2 fact incremental load Lynkuet
+    on_success:
+      type: dqm_procedure
+      check_ids: "1"
+      result_table: CPH_DB_PROD.MODEL_V2.LYNKUET_LAAD_DQ_RESULT
+      call_sql: |
+        CALL CPH_DB_PROD.MODEL_V2.run_dqm_validation(
+          'CPH_DB_PROD.MODEL_V2.CONFIG_LYNKUET',
+          '1',
+          'Lynkuet LAAD',
+          'LYNKUET_LAAD_DQ_RESULT'
+        )
+
+# Legacy single-task scheduled job (Task 1 only)
+scheduled_jobs:
+  LYNKUET_LAAD_DQ:
+    enabled: false
+    task_name: TASK_PROC_IQVIA_LAAD_EZN_WEEKLY_L1
+    poll_interval_sec: 300
+    schedule:
+      day_of_week: friday
+      after_time: "17:00"
+      timezone: Asia/Kolkata
+    on_task_success:
+      type: dqm_procedure
+      check_ids: "1,2"
+      call_sql: |
+        CALL CPH_DB_PROD.MODEL_V2.run_dqm_validation(
+          'CPH_DB_PROD.MODEL_V2.CONFIG_LYNKUET',
+          '1,2',
+          'Lynkuet LAAD',
+          'LYNKUET_LAAD_DQ_RESULT'
+        )
+      result_table: CPH_DB_PROD.MODEL_V2.LYNKUET_LAAD_DQ_RESULT
+
+# Generic task graph (optional / future rollback use)
+tasks: {}
+
+check_bundles: {}

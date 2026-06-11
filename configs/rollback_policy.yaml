@@ -1,0 +1,19 @@
+# Human-approved Time Travel rollback policy
+
+approval:
+  required: true
+  mode: cli  # cli | webhook | file
+  timeout_seconds: 3600
+
+time_travel:
+  # Restore to timestamp strictly before parent task completion
+  offset_seconds_before_completion: 60
+  verify_retention: true
+  block_duplicate_rollback: true
+
+# Per-task rollback table mapping (also in task_policy.yaml rollback_tables)
+default_restore_method: CLONE_REPLACE  # CLONE_REPLACE | INSERT_OVERWRITE
+
+audit:
+  log_dir: ./state/audit
+  persist_incidents: true
