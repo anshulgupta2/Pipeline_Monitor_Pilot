@@ -1,45 +1,37 @@
-"""V2 navigation — Dashboard 1 plus V1 screens."""
+"""V2 navigation — Monitor and Graph only."""
 
 from __future__ import annotations
 
 import streamlit as st
 
-SCREENS = ("Dashboard 1", "Dashboard", "Execution Monitor")
+SCREENS = ("Monitor", "Graph")
 
 
 def render_screen_nav() -> str:
-    if "screen" not in st.session_state:
-        st.session_state.screen = "Dashboard 1"
+    if "screen" not in st.session_state or st.session_state.screen not in SCREENS:
+        st.session_state.screen = "Monitor"
 
-    st.markdown('<div class="nav-label">View (V2)</div>', unsafe_allow_html=True)
-
-    if st.button(
-        "◆ Dashboard 1",
-        key="v2_nav_dashboard1",
-        use_container_width=True,
-        type="primary" if st.session_state.screen == "Dashboard 1" else "secondary",
-    ):
-        st.session_state.screen = "Dashboard 1"
-        st.rerun()
-
+    st.markdown('<div class="nav-label">Screens</div>', unsafe_allow_html=True)
     col_a, col_b = st.columns(2, gap="small")
+
     with col_a:
         if st.button(
-            "◈ Dashboard",
-            key="v2_nav_dashboard",
-            use_container_width=True,
-            type="primary" if st.session_state.screen == "Dashboard" else "secondary",
-        ):
-            st.session_state.screen = "Dashboard"
-            st.rerun()
-    with col_b:
-        if st.button(
-            "◇ Monitor",
+            "◆ Monitor",
             key="v2_nav_monitor",
             use_container_width=True,
-            type="primary" if st.session_state.screen == "Execution Monitor" else "secondary",
+            type="primary" if st.session_state.screen == "Monitor" else "secondary",
         ):
-            st.session_state.screen = "Execution Monitor"
+            st.session_state.screen = "Monitor"
+            st.rerun()
+
+    with col_b:
+        if st.button(
+            "◇ Graph",
+            key="v2_nav_graph",
+            use_container_width=True,
+            type="primary" if st.session_state.screen == "Graph" else "secondary",
+        ):
+            st.session_state.screen = "Graph"
             st.rerun()
 
     return st.session_state.screen

@@ -14,7 +14,7 @@ if (-not (Test-Path ".env")) {
 Write-Host ""
 Write-Host "Starting Snowflake Task Monitor UI (Version 2)..." -ForegroundColor Cyan
 Write-Host "  URL: http://localhost:8502" -ForegroundColor Green
-Write-Host "  Screens: Dashboard 1, Dashboard (V1), Execution Monitor (V1)" -ForegroundColor Green
+Write-Host "  Screens: Monitor, Graph" -ForegroundColor Green
 Write-Host ""
 
 & "$PSScriptRoot\.venv\Scripts\python.exe" -m streamlit run app/v2/streamlit_app.py --server.headless true --server.port 8502

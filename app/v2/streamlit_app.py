@@ -1,16 +1,15 @@
-"""Snowflake Task Monitoring — Version 2 UI (V1 screens + Dashboard 1)."""
+"""Snowflake Task Monitoring — Version 2 UI."""
 
 from __future__ import annotations
 
 import streamlit as st
 
-from app.screens.dashboard import render_dashboard
-from app.screens.execution_monitor import render_execution_monitor
-from app.ui_components import init_state
-from app.ui_control_panel import render_control_panel
 from app.ui_theme import THEME_CSS
+from app.v2.components.chat_panel import init_chat_state, render_chat_panel
 from app.v2.navigation import render_screen_nav
-from app.v2.screens.dashboard1 import render_dashboard1
+from app.v2.screens.graph import render_graph
+from app.v2.screens.monitor import render_monitor
+from app.v2.theme import V2_THEME_CSS
 
 st.set_page_config(
     page_title="Snowflake Task Monitor V2",
@@ -19,27 +18,38 @@ st.set_page_config(
     initial_sidebar_state="expanded",
 )
 
-st.markdown(THEME_CSS, unsafe_allow_html=True)
-st.markdown(
-    '<div style="font-size:0.68rem;color:#86868b;letter-spacing:0.12em;text-transform:uppercase;margin-bottom:0.25rem;">Version 2</div>',
-    unsafe_allow_html=True,
-)
+st.markdown(THEME_CSS + V2_THEME_CSS, unsafe_allow_html=True)
+
+
+def _render_with_chat(render_fn) -> None:
+    init_chat_state()
+    minimized = st.session_state.get("v2_chat_minimized", False)
+
+    if minimized:
+        main_col, btn_col = st.columns([24, 1])
+        with main_col:
+            render_fn()
+        with btn_col:
+            st.markdown("<br>", unsafe_allow_html=True)
+            if st.button("💬", key="v2_chat_expand", help="Open chat"):
+                st.session_state.v2_chat_minimized = False
+                st.rerun()
+    else:
+        main_col, chat_col = st.columns([2.4, 1], gap="small")
+        with main_col:
+            render_fn()
+        with chat_col:
+            render_chat_panel()
 
 
 def main() -> None:
-    init_state()
-
     with st.sidebar:
         screen = render_screen_nav()
-        st.divider()
-        cfg = render_control_panel() if screen != "Dashboard 1" else {}
 
-    if screen == "Dashboard 1":
-        render_dashboard1()
-    elif screen == "Dashboard":
-        render_dashboard(cfg)
+    if screen == "Monitor":
+        _render_with_chat(render_monitor)
     else:
-        render_execution_monitor(cfg)
+        render_graph()
 
 
 if __name__ == "__main__":
