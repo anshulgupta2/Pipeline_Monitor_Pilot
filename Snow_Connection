@@ -7,10 +7,10 @@ import json
 # =========================================================
 TABLE_NAME = "ANLT_BASE_FACT_SALES_ALIGNED"
 SNOWFLAKE_CONFIG = {
-    "user": "MVTZU@bayer.com",
-    "password": "GMq0iRMM",
-    "account": "bayer_cphcdp_nonprod.us-east-1",
-    "warehouse": "PROD_ETL_DAYLIGHT_WH_L",
+    "user": "",
+    "password": "",
+    "account": "",
+    "warehouse": "",
     "database": "CPH_DB_QA",
     "schema": "ANALYTICS_V2"
 }
